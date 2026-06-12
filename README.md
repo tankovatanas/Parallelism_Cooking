@@ -33,6 +33,3 @@ Or, use the terminal:
 ```bash
 ./gradlew :desktopApp:run
 ```
-
----
-*Built with Kotlin Coroutines. Focuses on clean, readable code and real-world logic.*

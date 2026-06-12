@@ -6,22 +6,15 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Optimized cooking recipe program using parallel programming.
- * Coroutines are used for simultaneous execution of independent tasks.
- */
 fun main() = runBlocking {
     val startTime = System.currentTimeMillis()
     val formatter = DateTimeFormatter.ofPattern("HH:mm:ss")
 
     println("Cooking started at ${LocalTime.now().format(formatter)}")
 
-    // Start the two main parts of the recipe in parallel
-    // Main dish and salad can be prepared simultaneously.
     val mainDishTask = launch { prepareMainDish() }
     val potatoSaladTask = launch { preparePotatoSalad() }
 
-    // Wait for both large tasks to finish
     mainDishTask.join()
     potatoSaladTask.join()
 
@@ -30,9 +23,6 @@ fun main() = runBlocking {
     println("Total time: ${String.format(Locale.US, "%.2f", totalTime)} seconds. Using parallelism saved us a lot of simulated time.")
 }
 
-/**
- * Preparation of the main dish (Steps 1-15)
- */
 suspend fun prepareMainDish() = coroutineScope {
     println("[Chef 1] Starting the main dish...")
 
@@ -40,7 +30,6 @@ suspend fun prepareMainDish() = coroutineScope {
     performStep(2, "Pour oil into the pan", 300L)
     performStep(3, "Heat the pan", 800L)
 
-    // PARALLELISM: While meat is cooking, we can prepare vegetables (onions and carrots)
     val meatCooking = launch {
         performStep(4, "Stir and cook meat until golden", 2500L)
     }
@@ -48,7 +37,6 @@ suspend fun prepareMainDish() = coroutineScope {
         performStep(7, "Wash and peel onions and carrots", 1200L)
     }
 
-    // Before continuing, meat must be cooked AND vegetables must be washed/peeled
     meatCooking.join()
     vegPrep.join()
 
@@ -66,15 +54,11 @@ suspend fun prepareMainDish() = coroutineScope {
     println("[Chef 1] Main dish is finished.")
 }
 
-/**
- * Preparation of the potato salad (Steps 16-23)
- */
 suspend fun preparePotatoSalad() = coroutineScope {
     println("[Chef 2] Starting the potato salad...")
 
     performStep(16, "Peel the potatoes", 1200L)
 
-    // PARALLELISM: While potatoes are boiling, prepare the salad additions
     val potatoesBoiling = launch {
         performStep(17, "Boil the potatoes", 2500L)
     }
@@ -85,11 +69,9 @@ suspend fun preparePotatoSalad() = coroutineScope {
         performStep(21, "Chop the onion and parsley", 800L)
     }
 
-    // Must wait for potatoes to boil before cutting them
     potatoesBoiling.join()
     performStep(18, "Cut the boiled potatoes", 1000L)
 
-    // Must also have greens ready before mixing
     greensPrep.join()
 
     performStep(22, "Mix everything together", 500L)
@@ -98,9 +80,6 @@ suspend fun preparePotatoSalad() = coroutineScope {
     println("[Chef 2] Potato salad is ready.")
 }
 
-/**
- * Helper function for step execution.
- */
 suspend fun performStep(number: Int, description: String, duration: Long) {
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     println("[${LocalTime.now().format(timeFormatter)}] STEP $number: $description...")
